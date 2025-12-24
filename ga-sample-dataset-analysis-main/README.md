@@ -1,216 +1,265 @@
-# Google Analytics Machine Learning Project
+# Google Analytics Sample Analysis & Machine Learning (ENG)
 
-## 📊 Project Overview
+## Overview
+This project is an end-to-end data analytics and machine learning study based on the Google Analytics Sample dataset.  
+The project covers the full analytics lifecycle, including data cleaning with BigQuery SQL, exploratory data analysis (EDA), user behavior analysis, and machine learning models for conversion prediction.
 
-This project implements machine learning models on Google Analytics sample dataset to predict user session quality and conversion probability. The project uses BigQuery as the data source and includes comprehensive data processing, analysis, and interactive dashboard capabilities.
+The main objective is to understand user acquisition, traffic sources, on-site behavior, and to build predictive models that estimate conversion likelihood using session-level data.
 
-## 🎯 Main Features
 
-### 1. **Session Quality Prediction** 🎯
-- **Purpose:** Predict quality of user sessions based on engagement metrics
-- **Model Type:** 3-Category Classification (Low, Medium, High Quality)
-- **Models:** Logistic Regression, Random Forest, Gradient Boosting
-- **Accuracy:** ~87.7%
-- **Categories:**
-  - Low Quality (0-2 minutes) - 79.6% of sessions
-  - Medium Quality (2-10 minutes) - 14.4% of sessions  
-  - High Quality (10+ minutes) - 6.1% of sessions
+## Dataset
+- **Source:** Google Analytics Sample Dataset (BigQuery)
+- **Granularity:** Session-level data
+- **Size:** ~900,000+ sessions
+- **Key Dimensions:** source, medium, channel group, device, geography
+- **Key Metrics:** pageviews, bounces, session duration, transactions, revenue
 
-### 2. **Conversion Prediction** 💰
-- **Purpose:** Predict conversion (purchase) probability
-- **Model Type:** Binary Classification
-- **Models:** XGBoost, Random Forest
-- **Accuracy:** ~96%
-- **Classes:**
-  - Converted (Purchased)
-  - Not Converted (Not Purchased)
 
-## 🏗️ Project Structure
+## Project Scope
+The project addresses the following analytical questions:
 
-```
-google_analytics_sample_dataset/
-├── README.md                           # This file (English)
-├── README_TR.md                        # Turkish documentation
-├── bigquery_data_exploration.ipynb     # Data discovery and gap analysis
-├── data_processing.ipynb               # Feature engineering pipeline
-├── session_duration_clustering.ipynb   # K-means clustering analysis
-├── ga-sample-project-2025-b03bed072637.json  # BigQuery service account key
-└── streamlit_project/                  # Interactive dashboard
-    ├── 1__Overview.py                  # Main dashboard page
-    └── pages/
-        ├── Session_Quality_Prediction_Models.py
-        └── Conversion_Prediction_Models.py
-```
+- Which acquisition channels drive the most valuable traffic?
+- How do users behave on the website after landing?
+- What behavioral patterns distinguish converting and non-converting users?
+- Can conversion probability be predicted using session-level features?
 
-## 📈 Data Pipeline
 
-### **Data Source**
-- **BigQuery Project:** `ga-sample-project-2025`
-- **Dataset:** `Google_Analytics_Sample`
-- **Tables:** 366 `ga_sessions_*` tables (Aug 2016 - Aug 2017)
-- **Total Sessions:** ~900K sessions
-- **Data Size:** ~2.9GB
+## Analysis Workflow
 
-### **Feature Engineering**
-The `data_processing.ipynb` creates a cleaned dataset with 22 engineered features:
+### 1. Data Exploration & Initial Inspection
+- Loading the Google Analytics Sample data from BigQuery
+- Inspecting dataset structure, size, and variables
+- Missing value analysis and basic statistical summaries
+- Initial assessment of acquisition and behavioral features  
+(Notebook: `bigquery_data_exploration.ipynb`)
 
-**Behavioral Features:**
-- `session_duration`, `pageviews`, `bounces`, `hits`
-- `time_on_site`, `avg_session_duration`
+### 2. Creating a Clean Analysis Table in BigQuery
+- Processing raw Google Analytics data directly in BigQuery
+- Cleaning and transforming acquisition and session-level metrics
+- Creating a final analysis-ready table for downstream analytics
+- Persisting the `cleaned_acquisition_data` table in BigQuery  
+(SQL: `cleaned_acquisition_data.sql`)
 
-**Quality Metrics:**
-- `session_quality` (3-category classification)
-- `bounce_rate`, `pages_per_session`
+### 3. Data Processing & Feature Engineering (Python)
+- Loading the cleaned BigQuery table into the Python environment
+- Data preprocessing and feature engineering steps
+- Preparing session-level metrics for analysis and modeling
+- Creating the conversion label (`transactions > 0`)
+- Producing clean datasets for modeling and advanced analysis  
+(Notebook: `data_processing.ipynb`)
 
-**Traffic Features:**
-- `device_category`, `channel_group`, `source`, `medium`
-- `country`, `city`, `browser`, `operating_system`
+### 4. Acquisition & Traffic Analysis
+- Analysis of traffic sources, mediums, and channel groups
+- Comparing acquisition channels based on engagement and conversion metrics
+- Device and geographic performance analysis  
+(Notebook: `acquisition_traffic_analysis.ipynb`)
 
-**Conversion Features:**
-- `transactions`, `revenue`, `converted` (binary)
+### 5. Behavior & Engagement Analysis
+- Analysis of pageviews, bounce behavior, and session duration
+- Evaluation of session quality and engagement metrics
+- Behavioral comparison of converting vs non-converting sessions  
+(SQL: `behavior_metrics.sql` and notebook outputs)
 
-## 🔍 Analysis Notebooks
+### 6. Session Duration Clustering
+- Applying K-Means clustering using session duration and engagement features
+- Identifying distinct behavioral session segments
+- Interpreting cluster characteristics  
+(Notebook: `session_duration_clustering.ipynb`)
 
-### 1. **bigquery_data_exploration.ipynb**
-- BigQuery dataset and schema discovery
-- Data availability analysis for different analysis types
-- Page performance data exploration
-- Event tracking data assessment
-- Navigation flow analysis
-- Identifies missing analysis areas
+### 7. Conversion Prediction Models
+- Feature selection for conversion modeling
+- Building Random Forest and XGBoost classification models
+- Model evaluation using accuracy, precision, recall, F1-score, and ROC-AUC
+- Addressing class imbalance in conversion data  
+(Notebook: `conversion_prediction_models.ipynb`)
 
-### 2. **data_processing.ipynb**
-- Comprehensive ETL pipeline
-- Feature engineering from raw GA sessions
-- Data cleaning and validation
-- Creates `cleaned_behavior_data` table in BigQuery
 
-### 3. **session_duration_clustering.ipynb**
-- K-means clustering analysis on session patterns
-- Elbow method for optimal cluster selection
-- 4-cluster solution with detailed analysis
-- Cluster characteristics and business insights
 
-## 🚀 Dashboard (Streamlit)
+## Project Structure
 
-Interactive web application with real-time BigQuery integration:
-
-### **Features:**
-- **Overview Page:** Project summary and model comparisons
-- **Session Quality Models:** Interactive predictions and model performance
-- **Conversion Prediction:** XGBoost vs RandomForest comparison
-- **Real-time Data:** Direct BigQuery connectivity
-
-### **Run Dashboard:**
-```bash
-cd streamlit_project
-streamlit run 1__Overview.py
+ ```text
+google-analytics-sample-analysis-ml/
+│
+├── notebooks/
+│ ├── bigquery_data_exploration.ipynb
+│ ├── data_processing.ipynb
+│ ├── acquisition_traffic_analysis.ipynb
+│ ├── conversion_prediction_models.ipynb
+│ └── session_duration_clustering.ipynb
+│
+├── sql/
+│ ├── acquisition_cleaning.sql
+│ └── behavior_metrics.sql
+│
+├── streamlit_project
+│ ├── pages
+│   ├── Conversion_Prediction_Models
+│   └── Session_Quality_Prediction_Models
+│
+├── README.md
+├── SETUP.md
+├── requirements.txt
+└── .gitignore
 ```
 
-**Access:** `http://localhost:8502`
 
-## 🛠️ Technology Stack
+## Technologies Used
+- Python (Pandas, NumPy, Scikit-learn, XGBoost)
+- BigQuery SQL
+- Jupyter Notebook
+- Machine Learning (Classification, Clustering)
+- Streamlit (planned for dashboard development)
 
-- **Data Storage:** Google BigQuery
-- **Data Processing:** pandas, numpy
-- **Machine Learning:** scikit-learn, XGBoost
-- **Clustering:** K-means (scikit-learn)
-- **Dashboard:** Streamlit
-- **Visualization:** matplotlib, seaborn, plotly
-- **Authentication:** Google Cloud service account
-- **Language:** Python 3.9+
 
-## 📋 Setup Instructions
+## Key Outcomes
+- Identified high-performing acquisition channels and traffic sources
+- Analyzed user engagement and behavioral patterns
+- Built and evaluated machine learning models for conversion prediction
+- Created a scalable project structure suitable for dashboard deployment
+- Streamlit dashboard for interactive visualization
 
-### **1. Prerequisites**
-```bash
-pip install pandas numpy scikit-learn xgboost streamlit
-pip install google-cloud-bigquery google-auth matplotlib seaborn
-```
 
-### **2. BigQuery Setup**
-1. Ensure `ga-sample-project-2025-b03bed072637.json` service account key is in project root
-2. BigQuery project: `ga-sample-project-2025`
-3. Dataset: `Google_Analytics_Sample`
+## Setup
+See `SETUP.md` for environment setup and execution details.
 
-### **3. Run Data Processing**
-```bash
-jupyter notebook data_processing.ipynb
-# Execute all cells to create cleaned_behavior_data table
-```
-
-### **4. Launch Dashboard**
-```bash
-cd streamlit_project
-streamlit run 1__Overview.py
-```
-
-## 📊 Model Performance
-
-### **Session Quality Classification**
-- **Overall Accuracy:** 87.7%
-- **Low Quality (Class 0):** Precision 92%, Recall 97%
-- **Medium Quality (Class 1):** Precision 64%, Recall 58%  
-- **High Quality (Class 2):** Precision 77%, Recall 35%
-- **Challenge:** Class imbalance (79.6% low quality sessions)
-
-### **Conversion Prediction**
-- **XGBoost Accuracy:** ~96%
-- **Random Forest Accuracy:** ~95%
-- **ROC-AUC:** >0.95
-- **Challenge:** Highly imbalanced dataset (~2% conversion rate)
-
-## 📈 Business Impact
-
-### **Session Quality Insights:**
-- Identify high-value users with deep engagement
-- Optimize content for medium-quality sessions
-- Reduce bounce rate for low-quality sessions
-
-### **Conversion Predictions:**
-- Target high-conversion probability users
-- Optimize marketing spend allocation  
-- Personalize user experience based on conversion likelihood
-
-## 🔮 Future Enhancements
-
-### **Planned Analysis Areas:**
-- **Page Performance Analysis:** Most visited pages, time per page, exit rates
-- **Event Tracking Analysis:** User interaction patterns, event funnels
-- **Navigation Flow Analysis:** Site navigation paths, landing page optimization
-- **Advanced Engagement Metrics:** Device/channel performance analysis
-
-### **Model Improvements:**
-- Address class imbalance with advanced techniques
-- Feature selection optimization
-- Hyperparameter tuning
-- Ensemble methods exploration
-
-## 📝 Data Quality & Validation
-
-- **Data Coverage:** Aug 2016 - Aug 2017 (366 daily tables)
-- **Missing Data Handling:** Comprehensive NULL value treatment
-- **Feature Validation:** Statistical validation of engineered features
-- **Model Validation:** Train/test split with cross-validation
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/new-analysis`)
-3. Commit changes (`git commit -am 'Add new analysis'`)
-4. Push to branch (`git push origin feature/new-analysis`)
-5. Create Pull Request
-
-## 📄 License
-
-This project is for educational and portfolio purposes. Google Analytics sample dataset is used under Google's terms of service.
-
-## 📞 Contact
-
-- **Project:** Google Analytics ML Analysis
-- **Technology:** BigQuery + Python + Streamlit
-- **Year:** 2025
 
 ---
 
-**Note:** This project demonstrates end-to-end machine learning pipeline from raw Google Analytics data to production-ready predictive models with interactive dashboard capabilities.
+
+
+# Google Analytics Sample Analysis & Machine Learning (Türkçe)
+
+## Genel Bakış
+Bu proje, Google Analytics Sample veri seti kullanılarak gerçekleştirilen uçtan uca bir veri analitiği ve makine öğrenmesi çalışmasıdır.  
+Proje kapsamında BigQuery SQL ile veri temizleme, Python ile keşifsel veri analizi (EDA), kullanıcı davranış analizi ve dönüşüm tahminine yönelik makine öğrenmesi modelleri geliştirilmiştir.
+
+Projenin temel amacı; kullanıcı kazanımı, trafik kaynakları ve site içi davranışları analiz etmek ve oturum bazlı veriler kullanarak dönüşüm olasılığını tahmin edebilen modeller oluşturmaktır.
+
+---
+
+## Veri Seti
+- **Kaynak:** Google Analytics Sample Dataset (BigQuery)
+- **Seviye:** Oturum (session) bazlı veriler
+- **Büyüklük:** ~900.000+ oturum
+- **Temel Boyutlar:** source, medium, channel group, device, geography
+- **Temel Metrikler:** pageviews, bounces, session duration, transactions, revenue
+
+---
+
+## Proje Kapsamı
+Bu projede aşağıdaki analitik sorular ele alınmıştır:
+
+- Hangi kullanıcı kazanım kanalları daha değerli trafik getiriyor?
+- Kullanıcılar siteye geldikten sonra nasıl davranıyor?
+- Dönüşüm yapan ve yapmayan kullanıcılar hangi davranışsal farklılıklara sahip?
+- Oturum bazlı özellikler kullanılarak dönüşüm olasılığı tahmin edilebilir mi?
+
+---
+
+
+## Analiz Akışı
+
+### 1. Veri Keşfi ve İlk İnceleme
+- Google Analytics Sample verisinin BigQuery üzerinden yüklenmesi
+- Veri setinin yapısı, boyutu ve değişkenlerinin incelenmesi
+- Eksik değer analizi ve temel istatistiksel özetler
+- Kullanıcı kazanımı ve davranış değişkenlerinin ilk değerlendirmesi  
+(Notebook: `bigquery_data_exploration.ipynb`)
+
+### 2. BigQuery Üzerinde Temiz Veri Tablosu Oluşturma
+- Ham Google Analytics verilerinin BigQuery üzerinde işlenmesi
+- Acquisition ve session bazlı metriklerin temizlenmesi
+- Analizlerde kullanılacak nihai tablonun oluşturulması
+- `cleaned_acquisition_data` tablosunun BigQuery’de kalıcı olarak üretilmesi  
+(SQL: `cleaned_acquisition_data.sql`)
+
+### 3. Veri Temizleme ve Özellik Hazırlama (Python)
+- BigQuery’den çekilen temiz verinin Python ortamına alınması
+- Feature engineering ve veri ön işleme adımları
+- Oturum (session) bazlı metriklerin düzenlenmesi
+- Dönüşüm etiketi oluşturulması (`transactions > 0`)
+- Modelleme ve ileri analizler için hazır veri setlerinin oluşturulması  
+(Notebook: `data_processing.ipynb`)
+
+### 4. Kullanıcı Kazanımı ve Trafik Analizi
+- Trafik kaynakları, medium ve channel group bazlı analizler
+- Kullanıcı kazanım kanallarının etkileşim ve dönüşüm performanslarının karşılaştırılması
+- Cihaz ve coğrafi kırılımlarda performans analizi  
+(Notebook: `acquisition_traffic_analysis.ipynb`)
+
+### 5. Davranış ve Etkileşim Analizi
+- Sayfa görüntüleme, bounce davranışı ve oturum süresi analizleri
+- Oturum kalitesi ve etkileşim metriklerinin değerlendirilmesi
+- Dönüşüm yapan ve yapmayan oturumların davranışsal karşılaştırması  
+(SQL: `behavior_metrics.sql` ve notebook çıktıları)
+
+### 6. Oturum Süresi Kümeleme Analizi
+- Oturum süresi ve etkileşim metrikleri kullanılarak K-Means kümeleme
+- Farklı oturum davranış segmentlerinin belirlenmesi
+- Küme özelliklerinin yorumlanması  
+(Notebook: `session_duration_clustering.ipynb`)
+
+### 7. Dönüşüm Tahmin Modelleri
+- Dönüşüm tahmini için özellik seçimi
+- Random Forest ve XGBoost sınıflandırma modellerinin kurulması
+- Accuracy, precision, recall, F1-score ve ROC-AUC metrikleri ile model değerlendirmesi
+- Dengesiz sınıf dağılımının ele alınması  
+(Notebook: `conversion_prediction_models.ipynb`)
+
+---
+
+## Proje Yapısı
+
+ ```text
+google-analytics-sample-analysis-ml/
+│
+├── notebooks/
+│ ├── bigquery_data_exploration.ipynb
+│ ├── data_processing.ipynb
+│ ├── acquisition_traffic_analysis.ipynb
+│ ├── conversion_prediction_models.ipynb
+│ └── session_duration_clustering.ipynb
+│
+├── sql/
+│ ├── acquisition_cleaning.sql
+│ └── behavior_metrics.sql
+│
+├── streamlit_project
+│ ├── pages
+│   ├── Conversion_Prediction_Models
+│   └── Session_Quality_Prediction_Models
+│
+├── README.md
+├── SETUP.md
+├── requirements.txt
+└── .gitignore
+```
+
+
+---
+
+## Kullanılan Teknolojiler
+- Python (Pandas, NumPy, Scikit-learn, XGBoost)
+- BigQuery SQL
+- Jupyter Notebook
+- Makine Öğrenmesi 
+- Streamlit 
+
+---
+
+## Temel Çıktılar
+- Yüksek performanslı kullanıcı kazanım kanallarının belirlenmesi
+- Kullanıcı etkileşimi ve davranış desenlerinin analizi
+- Dönüşüm tahmini için makine öğrenmesi modellerinin geliştirilmesi ve değerlendirilmesi
+- Dashboard geliştirmeye uygun, ölçeklenebilir proje yapısının oluşturulması
+
+---
+
+## Kurulum
+Ortam kurulumu ve çalıştırma adımları için `SETUP.md` dosyasına bakınız.
+
+
+
+
+
+
